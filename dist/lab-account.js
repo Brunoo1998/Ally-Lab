@@ -80,7 +80,7 @@ function openAccount(){
    make('Sincronizar ahora',async()=>{await refresh(true);await flush();dialog.close();});
    make('Desconectar de Ally Lab',async()=>{if(queue.ops.length&&!confirm('Hay favoritos pendientes de sincronizar. ¿Desconectar igualmente?'))return;try{await request({action:'logout'});disconnect();dialog.close();}catch(e){p.textContent=e.message;}});
  }else make('Conectar con Ally Community',()=>{location.href=origin+endpoint+'?start=1';});
- const profile=document.createElement('a');profile.href='https://ally-community.pages.dev/';profile.textContent='Abrir Ally Community';dialog.append(profile);
+ const profile=document.createElement('a');profile.href='https://ally-community-prueba-acceso.brunoceuta1998.workers.dev/';profile.textContent='Abrir Ally Community';dialog.append(profile);
  make('Cerrar',()=>dialog.close());control.setAttribute('aria-expanded','true');dialog.showModal();
 }
 control.onclick=async()=>{if(location.origin!==origin){location.href=origin+endpoint+'?start=1';return;}if(!hint)await refresh(true);if(!hint){location.href=endpoint+'?start=1';return;}openAccount();};
