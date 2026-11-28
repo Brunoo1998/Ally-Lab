@@ -1,6 +1,6 @@
 const form=document.querySelector('#global-search'),term=document.querySelector('#term'),scope=document.querySelector('#scope'),status=document.querySelector('#search-status'),results=document.querySelector('#search-results');
 const labels={pc:'Juegos de PC',ports:'Ports y recompilaciones',news:'Noticias',free:'Juegos gratis',retro:'Retro',community:'Comunidad'};
-const community='https://ally-community-prueba-acceso.brunoceuta1998.workers.dev';
+const community='https://ally-community-foro.pages.dev';
 const remote='https://raw.githubusercontent.com/Brunoo1998/Ally-Lab/promociones/';
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const get=async(u,signal)=>{const r=await fetch(u,{signal,credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();};

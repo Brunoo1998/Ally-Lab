@@ -103,7 +103,7 @@ function safeUrl(value,external=false){
   if(typeof value!=='string')return null;
   try{
     const url=new URL(value,location.href);
-    return url.origin===location.origin||(url.origin==='https://ally-community.pages.dev'||url.origin==='https://ally-community-prueba-acceso.brunoceuta1998.workers.dev')&&url.pathname==='/'||external&&url.protocol==='https:'?url.href:null;
+    return url.origin===location.origin||(url.origin==='https://ally-community.pages.dev'||url.origin==='https://ally-community-foro.pages.dev')&&url.pathname==='/'||external&&url.protocol==='https:'?url.href:null;
   }catch{return null}
 }
 function link(parent,label,url){

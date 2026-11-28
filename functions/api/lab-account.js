@@ -36,7 +36,7 @@ export async function onRequestGet({request}){
  const url=new URL(request.url);
  if(url.origin!==origin)return Response.redirect(origin+'/',302);
  if(url.searchParams.get('start')==='1'){
-   const state=token(),h=new Headers({Location:'https://ally-community-prueba-acceso.brunoceuta1998.workers.dev/?connectLab='+state,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
+   const state=token(),h=new Headers({Location:'https://ally-community-foro.pages.dev/?connectLab='+state,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
    h.append('Set-Cookie',setCookie(stateName,state,600));return new Response(null,{status:303,headers:h});
  }
  const key=cookie(request,linkName);
