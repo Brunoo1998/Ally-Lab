@@ -3,7 +3,8 @@
   "include": [
     "/googlea9122a02eb64d3ad.html",
     "/api/ally-ai",
-    "/api/lab-account"
+    "/api/lab-account",
+    "/api/analytics-visit"
   ],
   "exclude": []
 }
