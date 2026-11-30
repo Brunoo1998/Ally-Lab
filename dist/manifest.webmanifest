@@ -25,5 +25,24 @@
       "type": "origin",
       "origin": "https://ally-community.pages.dev"
     }
+  ],
+  "description": "Configuraciones de juegos, simulador FPS y comunidad de ROG Ally",
+  "shortcuts": [
+    {
+      "name": "Simulador FPS",
+      "url": "/#simulador"
+    },
+    {
+      "name": "Juegos gratis",
+      "url": "/gratis"
+    },
+    {
+      "name": "Comunidad",
+      "url": "/community/"
+    },
+    {
+      "name": "Herramientas",
+      "url": "/herramientas"
+    }
   ]
 }
