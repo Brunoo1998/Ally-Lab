@@ -1,12 +1,14 @@
 const form=document.querySelector('#global-search'),term=document.querySelector('#term'),scope=document.querySelector('#scope'),status=document.querySelector('#search-status'),results=document.querySelector('#search-results');
 const labels={pc:'Juegos de PC',ports:'Ports y recompilaciones',news:'Noticias',free:'Juegos gratis',retro:'Retro',community:'Comunidad'};
-const community='https://ally-community-foro.pages.dev';
+const community='/community';
 const remote='https://raw.githubusercontent.com/Brunoo1998/Ally-Lab/promociones/';
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const get=async(u,signal)=>{const r=await fetch(u,{signal,credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();};
 const safeId=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,149}$/.test(s);
 const card=(title,url,extra='')=>({title:String(title),url,extra:String(extra)});
-function rank(item,q){const t=fold(item.title),a=fold(item.extra),parts=q.split(' ');if(!parts.every(w=>t.includes(w)||a.includes(w)))return 0;return t===q?100:t.startsWith(q)?80:t.includes(q)?60:20;}
+function similar(a,b){if(a===b)return true;if(a.length<4||a.length>28||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,edits=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++edits>1)return false;if(a.length===b.length){if(a[i]===b[j+1]&&a[i+1]===b[j]){i+=2;j+=2;}else{i++;j++;}}else if(a.length>b.length)i++;else j++;}return edits+(a.length-i)+(b.length-j)<=1;}
+const aliases={'gta':'grand theft auto','cod':'call of duty','rdr2':'red dead redemption 2','botw':'breath of the wild','totk':'tears of the kingdom'};
+function rank(item,q){const t=fold(item.title),a=fold(item.extra),parts=q.split(' ');if(parts.every(w=>t.includes(w)||a.includes(w)))return t===q?100:t.startsWith(q)?80:t.includes(q)?60:20;const expanded=aliases[q];if(expanded&&expanded.split(' ').every(w=>t.includes(w)))return 55;const words=t.split(' ');return parts.length<=5&&parts.every(w=>t.includes(w)||words.some(v=>similar(w,v)))?10:0;}
 const pick=(items,q)=>items.map(x=>({...x,score:rank(x,q)})).filter(x=>x.score).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'es')).slice(0,12);
 const cache=new Map();
 async function local(path,signal){if(cache.has(path))return cache.get(path);const j=await get(path,signal);cache.set(path,j);return j;}
