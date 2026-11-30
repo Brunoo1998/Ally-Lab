@@ -320,5 +320,5 @@ export function simulatorTarget(model, params) {
  const q=params.get('q'),scale=params.get('scale'),gen=params.get('gen');
  return {...base,r:resolutions.includes(r)?r:base.r,w:Number.isInteger(w)&&w>=7&&w<=35?w:base.w,
   q:choice.qualities.includes(q)?q:base.q,scale:choice.scales.includes(scale)?scale:base.scale,
-  gen:choice.generation.includes(gen)?gen:base.gen};
+  gen:choice.generation.includes(gen)?gen:base.gen,...Object.fromEntries(Object.keys(qualityFields).filter(k=>Object.hasOwn(choice.adjustable,k)&&qualities.includes(params.get(k))).map(k=>[k,params.get(k)]))};
 }
