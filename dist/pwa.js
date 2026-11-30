@@ -100,13 +100,13 @@ if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventLis
   if(main)main.prepend(banner);
   (footer||main).append(status);
   let state={},worker=null;
-  let prefs={retro:true,wifi:false};try{const p=JSON.parse(localStorage.getItem('ally-offline-prefs')||'{}');prefs={retro:p.retro!==false,wifi:p.wifi===true};}catch{}
+  let prefs={retro:true};try{const p=JSON.parse(localStorage.getItem('ally-offline-prefs')||'{}');prefs={retro:p.retro!==false};}catch{}
   const settings=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Ajustes sin conexión';settings.append(summary);
   function toggle(text,key){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=prefs[key];l.append(i,document.createTextNode(' '+text));l.style.display='block';settings.append(l);i.addEventListener('change',()=>{prefs[key]=i.checked;try{localStorage.setItem('ally-offline-prefs',JSON.stringify(prefs));}catch{}paint();send();});}
-  toggle('Incluir catálogos completos Retro', 'retro');toggle('Sincronizar automáticamente solo por Wi-Fi detectado', 'wifi');
-  const usage=document.createElement('p');usage.textContent='Espacio local: calculando…';settings.append(usage);const note=document.createElement('p');note.textContent='Si el navegador no identifica el tipo de red, la opción Wi-Fi requiere sincronización manual. Los catálogos ya guardados se conservan.';settings.append(note);(footer||main).append(settings);
+  toggle('Incluir catálogos completos Retro', 'retro');
+  const usage=document.createElement('p');usage.textContent='Espacio local: calculando…';settings.append(usage);const note=document.createElement('p');note.textContent='La sincronización automática funciona con Wi-Fi y datos móviles. Los catálogos ya guardados se conservan.';settings.append(note);(footer||main).append(settings);
   async function storage(){try{const s=await navigator.storage.estimate();usage.textContent='Almacenamiento del sitio (aprox.): '+Math.round(s.usage/1048576)+' MB';}catch{usage.textContent='Espacio local no disponible.';}}storage();
-  const autoAllowed=()=>!prefs.wifi||navigator.connection?.type==='wifi';
+
   const date=t=>new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short'}).format(t);
   function paint(){
     const online=navigator.onLine;
@@ -114,17 +114,17 @@ if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventLis
     retry.hidden=!online||!!state.syncing;
     const when=state.lastSync?' · '+date(state.lastSync):state.lastPartial?' · guardado parcial '+date(state.lastPartial):'';
     label.textContent=state.syncing?'Preparando datos sin conexión…':state.complete?'Datos sin conexión listos'+when:state.lastAttempt?'Sin conexión: guardado parcial'+when:'Preparando modo sin conexión…';
-    if(!online)label.textContent='Sin conexión'+when;else if(!autoAllowed()&&!state.syncing)label.textContent='Sincronización automática pausada por ajuste Wi-Fi'+when;else if(state.retro!==prefs.retro&&!state.syncing)label.textContent='Preferencias de descarga pendientes de sincronizar';
+    if(!online)label.textContent='Sin conexión'+when;else if(state.retro!==prefs.retro&&!state.syncing)label.textContent='Preferencias de descarga pendientes de sincronizar';
     banner.hidden=online;
     banner.textContent='Modo sin conexión. '+(state.lastSync?'Última sincronización: '+date(state.lastSync)+'. ':state.lastPartial?'Solo se han guardado algunos datos. ':'La descarga inicial aún no se ha completado. ')+'Ally AI, la comunidad, las descargas y las comprobaciones en directo necesitan Internet.';
   }
-  async function send(force=false,manual=false){
+  async function send(force=false){
     try{
       const reg=await navigator.serviceWorker.ready;
       worker=navigator.serviceWorker.controller||reg.active;
       if(!worker)return;
       worker.postMessage({type:'ALLY_OFFLINE_GET_STATUS'});
-      if(navigator.onLine&&(manual||autoAllowed()))worker.postMessage({type:'ALLY_OFFLINE_SYNC',force,retro:prefs.retro});
+      if(navigator.onLine)worker.postMessage({type:'ALLY_OFFLINE_SYNC',force,retro:prefs.retro});
     }catch{label.textContent='No se ha podido preparar el modo sin conexión';}
   }
   navigator.serviceWorker.addEventListener('message',event=>{
@@ -135,6 +135,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventLis
   window.addEventListener('online',()=>{paint();send(true);});
   window.addEventListener('offline',paint);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine)send();});
-  retry.addEventListener('click',()=>send(true,true));
+  retry.addEventListener('click',()=>send(true));
   paint();send();
 })();
