@@ -6,7 +6,9 @@
     "/api/lab-account",
     "/api/analytics-visit",
     "/community",
-    "/community/*"
+    "/community/*",
+    "/guias",
+    "/guias/*"
   ],
   "exclude": []
 }
