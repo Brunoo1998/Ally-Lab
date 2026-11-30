@@ -233,9 +233,9 @@ function benchmarkPanel(game){
   link.search=new URLSearchParams({game:game.id,title:game.title});
   const share=new URL(link);share.searchParams.set('share','1');share.searchParams.set('model',modelLabel(hardwareChoice()));
   const filterLabel=el('label','benchmark-model','Modelo de consola ');
-  const filter=el('select');filter.setAttribute('aria-label','Filtrar aportaciones por consola');
-  for(const [key,name] of [['all','Todos los modelos'],...hardwareModels]){const opt=el('option','',name);opt.value=key;filter.append(opt);}
-  filter.value=hardwareChoice();filterLabel.append(filter);let loadedRows=null;
+  const filter=el('select');filter.setAttribute('aria-label','Xbox ROG Ally X');
+  for(const [key,name] of hardwareModels){const opt=el('option','',name);opt.value=key;filter.append(opt);}
+  filter.value=hardwareChoice();filterLabel.append(filter);filterLabel.hidden=true;let loadedRows=null;
   const results=el('div','benchmark-results'),status=el('p','small','Consulta las aportaciones cuando quieras.');status.setAttribute('role','status');
   let busy=false;
   async function load(){
@@ -251,7 +251,7 @@ function benchmarkPanel(game){
   }
   function renderRows(){
       results.replaceChildren();
-      for(const row of (loadedRows||[]).filter(r=>filter.value==='all'||modelKey(r.model)===filter.value)){
+      for(const row of (loadedRows||[]).filter(r=>modelKey(r.model)==='xbox-x')){
         if(!Number.isSafeInteger(row.id)||row.id<1||!Number.isFinite(row.fps)||row.fps<1||row.fps>360)continue;
         const card=el('article','benchmark-card');card.append(el('strong','benchmark-fps',row.fps.toLocaleString('es-ES')+' FPS'),el('p','',String(row.model||'Modelo sin indicar')));
         const info=[row.resolution,row.tdp,row.quality,row.scaling,row.frameGeneration?'FG: '+row.frameGeneration:'',Number.isFinite(row.low1)?'1% lows: '+row.low1+' FPS':'',Number.isFinite(row.temperature)?row.temperature+' °C':'',Number.isFinite(row.duration)?row.duration+' min':''].filter(v=>typeof v==='string'&&v).join(' · ');
