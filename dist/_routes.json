@@ -4,7 +4,9 @@
     "/googlea9122a02eb64d3ad.html",
     "/api/ally-ai",
     "/api/lab-account",
-    "/api/analytics-visit"
+    "/api/analytics-visit",
+    "/community",
+    "/community/*"
   ],
   "exclude": []
 }
