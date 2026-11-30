@@ -1,2 +1,78 @@
 'use strict';
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),{once:true});
+
+(() => {
+  const target = document.getElementById('mast-quick-actions');
+  if (!target || document.getElementById('ally-install-app')) return;
+  const modes = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].map(mode => matchMedia('(display-mode: '+mode+')'));
+  const inApp = () => navigator.standalone === true || modes.some(mode => mode.matches);
+  let installEvent = null, installed = false, busy = false;
+  const style = document.createElement('style');
+  style.textContent = `
+    .mast-quick-actions > .ally-install-app {display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:.35rem;min-width:44px;min-height:44px;padding:.35rem .55rem;border:1px solid transparent;border-radius:9px;background:transparent;color:#b9b6ce;font:inherit;font-size:.76rem;font-weight:600;white-space:nowrap;cursor:pointer}
+    .mast-quick-actions > .ally-install-app[hidden]{display:none}
+    .ally-install-app svg {width:18px;height:18px;flex-shrink:0}
+    .mast-quick-actions > .ally-install-app:hover {background:#201a30;border-color:#51426b;color:#eee3ff}
+    .ally-install-app:focus-visible,.ally-install-dialog button:focus-visible {outline:2px solid #a78bfa;outline-offset:2px}
+    .ally-install-dialog {box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:85vh;padding:1.35rem;border:1px solid #51426b;border-radius:16px;background:#151821;color:#eee3ff;box-shadow:0 18px 60px #0009;font:inherit}
+    .ally-install-dialog::backdrop {background:#080a10b8}
+    .ally-install-dialog h2 {margin:0 0 .7rem;font-size:1.15rem;color:#f5f3ff}
+    .ally-install-dialog p {margin:.6rem 0;font-size:.9rem;line-height:1.55;color:#d0ccdf}
+    .ally-install-dialog button {margin-top:.65rem;min-height:44px;padding:.5rem 1rem;border:1px solid #51426b;border-radius:9px;background:#201a30;color:#eee3ff;font:inherit;cursor:pointer}
+    @media(max-width:600px){.mast-quick-actions > .ally-install-app {padding:.25rem;gap:0}.ally-install-app span {display:none}}
+  `;
+  document.head.append(style);
+  const button = document.createElement('button');
+  button.id = 'ally-install-app';
+  button.className = 'ally-install-app';
+  button.type = 'button';
+  button.title = 'Instalar Ally Lab';
+  button.setAttribute('aria-label','Instalar Ally Lab');
+  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Instalar app</span>';
+  const refresh = () => {button.hidden = installed || inApp();};
+  refresh();
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installEvent = event;
+    refresh();
+  });
+  window.addEventListener('appinstalled', () => {
+    installed = true; installEvent = null; refresh();
+  });
+  modes.forEach(mode => {if (mode.addEventListener) mode.addEventListener('change', refresh);});
+  function showInstructions() {
+    const ua = navigator.userAgent;
+    const appleMobile = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    const text = appleMobile
+      ? 'Abre Ally Lab en Safari, pulsa Compartir y elige Añadir a pantalla de inicio. Confirma la instalación.'
+      : android
+        ? 'Abre Ally Lab en Chrome, pulsa el menú de tres puntos y elige Instalar aplicación o Añadir a pantalla de inicio. Confirma la instalación.'
+        : 'En Windows, abre el menú de Chrome o Edge y busca Instalar Ally Lab o Aplicaciones > Instalar este sitio como una aplicación. En macOS con Safari, usa Archivo > Añadir al Dock.';
+    const extra = 'Si la opción no aparece, puede que tu navegador no admita la instalación o que Ally Lab ya esté instalada.';
+    if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) {window.alert(text+'\n\n'+extra);return;}
+    const dialog = document.createElement('dialog');
+    dialog.className = 'ally-install-dialog';
+    dialog.setAttribute('aria-labelledby','ally-install-title');
+    const heading = document.createElement('h2'); heading.id = 'ally-install-title'; heading.textContent = 'Instalar Ally Lab';
+    const description = document.createElement('p'); description.textContent = text;
+    const note = document.createElement('p'); note.textContent = extra;
+    const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Entendido';
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {dialog.remove();if (!button.hidden) button.focus();},{once:true});
+    dialog.append(heading,description,note,close);
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  button.addEventListener('click', async () => {
+    if (busy || inApp()) return;
+    if (!installEvent) {showInstructions();return;}
+    const event = installEvent; installEvent = null; busy = true;
+    try {
+      await event.prompt();
+      await event.userChoice;
+    } catch {showInstructions();}
+    finally {busy = false;refresh();}
+  });
+  target.append(button);
+})();
