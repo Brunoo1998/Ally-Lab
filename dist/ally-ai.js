@@ -1,3 +1,4 @@
+import {hardwareChoice} from './hardware.js';
 import {createAllySprite} from './ally-sprites.js';
 import {mountMicroanimations} from './ally-microanimations.js?v=5';
 import {mountMascot} from './ally-mascot.js?v=5';
@@ -252,6 +253,9 @@ async function offlineSearch(value){
     .replace(/\bciberpunk\b/g,'cyberpunk').replace(/[^\p{L}\p{N} ]/gu,' ').trim();
   const query=normalize(value);
   const sections=[
+    ['Ally Fix','/herramientas#fix',/ally fix|mando|tirones|error|solucion/],
+    ['Ally Benchmark','/herramientas#benchmark',/benchmark|aportar prueba/],
+    ['Simulador de autonomía','/herramientas#autonomia',/autonomia|duracion.*bateria/],
     ['Simulador FPS','/#simulador',/simulador/],
     ['Juegos gratis','/gratis',/gratis|gratuitos|ofertas/],
     ['Retro','/emulacion',/retro|emulacion|zelda|nintendo/],
@@ -290,7 +294,7 @@ async function submit(message,mode='chat'){
       ? 'https://ally-lab.pages.dev/api/ally-ai'
       : '/api/ally-ai';
     const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({message:value,mode,context,memory}),signal:controller.signal});
+      body:JSON.stringify({message:value,mode,context,memory,hardware:hardwareChoice()}),signal:controller.signal});
     if(res.status>=500)throw new Error('Servicio no disponible');
     const entry=await res.json();
     if(pending!==controller)return;
