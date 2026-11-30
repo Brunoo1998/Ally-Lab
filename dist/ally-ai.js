@@ -21,6 +21,7 @@ function pageGuide(){
     actions:examples.map(question=>({label:question,question}))};
   const action=(label,question)=>({label,question});
 
+  if(page==='deals')return {section:'Ofertas y lanzamientos',intro:'Estás en Ally Deals. Puedo ayudarte a encontrar el catálogo de ofertas de Steam España y los próximos lanzamientos de PC.',actions:[action('Ver descuentos','Abre Ally Deals'),action('Próximos lanzamientos','Muéstrame los próximos lanzamientos'),action('Juegos gratis','Llévame a los juegos gratis')]};
   if(page==='gratis'){
     const trial=document.querySelector('[data-kind="trial"][aria-pressed="true"]');
     return {section:trial?'Pruebas temporales':'Juegos gratis',
