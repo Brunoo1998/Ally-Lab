@@ -80,8 +80,7 @@ export function mountSim(host,games,game,detail,choose,verifiedPoints=null){
  const deviceChip=add(hardware,'span','AMD Ryzen Z2 Extreme');
  const hardwareSelect=add(hardware,'select');hardwareSelect.setAttribute('aria-label','Modelo de consola');
  for(const [id,name] of hardwareModels){const opt=add(hardwareSelect,'option',name);opt.value=id;}
- const requestedHardware=new URLSearchParams(location.hash.split('?')[1]).get('hw');
- hardwareSelect.value=hardwareModels.some(([id])=>id===requestedHardware)?requestedHardware:hardwareChoice();
+ hardwareSelect.value='xbox-x';hardwareSelect.hidden=true;
  add(hardware,'span','SIMULACIÓN · NO TELEMETRÍA REAL','fps-engine-label');
  const layout=add(sim,'div',null,'fps-layout');
  const controls=add(layout,'section',null,'fps-panel fps-controls');
@@ -460,7 +459,7 @@ export function mountSim(host,games,game,detail,choose,verifiedPoints=null){
    }catch{if(selected===hardwareSelect.value){reports.replaceChildren();add(reports,'p','No se han podido consultar las pruebas.');}}finally{check.disabled=false;}
  });
  function applyHardware(){
-   const selected=hardwareSelect.value,standard=selected==='xbox-x';
+   const selected='xbox-x',standard=true;
    saveHardware(selected);deviceName.textContent=modelLabel(selected);deviceChip.textContent=standard?'AMD Ryzen AI Z2 Extreme':'Referencias específicas del modelo';
    for(const node of [...sim.children])if(node!==banner&&node!==alternate&&node!==communityPanel)node.hidden=!standard;
    alternate.hidden=standard;alternativeTitle.textContent=modelLabel(selected)+' · Rendimiento de la comunidad';
