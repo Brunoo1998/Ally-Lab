@@ -1,7 +1,8 @@
 // Public regional storefront snapshot; no account, token or personal data.
 const SOURCE='https://store.steampowered.com/api/featuredcategories?cc=es&l=spanish';
 const valid=x=>x&&x.type===0&&x.windows_available===true&&Number.isSafeInteger(x.id)&&x.id>0&&typeof x.name==='string'&&x.name.trim();
-const clean=x=>({id:x.id,title:x.name.trim().slice(0,200),url:'https://store.steampowered.com/app/'+x.id+'/?cc=es&l=spanish',controller:x.controller_support==='full'?'Completo':x.controller_support==='partial'?'Parcial':null});
+function asset(v){try{const u=new URL(v);return u.protocol==='https:'&&/(^|\.)steamstatic\.com$/.test(u.hostname)&&!u.username&&!u.password?u.href:'';}catch{return '';}}
+const clean=x=>({cover:asset(x.large_capsule_image)||asset(x.header_image)||asset(x.small_capsule_image),id:x.id,title:x.name.trim().slice(0,200),url:'https://store.steampowered.com/app/'+x.id+'/?cc=es&l=spanish',controller:x.controller_support==='full'?'Completo':x.controller_support==='partial'?'Parcial':null});
 async function fetchJSON(url,ttl=10800){
  const r=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6000),cf:{cacheTtl:ttl,cacheEverything:true}});
  if(!r.ok)throw Error('Steam no disponible');
@@ -9,7 +10,7 @@ async function fetchJSON(url,ttl=10800){
 }
 export async function onRequestGet(ctx){
  const cache=globalThis.caches?.default;
- const key=new Request(new URL('/api/storefront',ctx.request.url).href);
+ const key=new Request(new URL('/api/storefront?schema=2',ctx.request.url).href);
  const hit=cache&&await cache.match(key).catch(()=>null);
  if(hit)return hit;
  try{
