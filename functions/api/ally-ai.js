@@ -1,6 +1,6 @@
 import {fold, retrieve} from '../lib/ally-data.js';
 import {conversation} from '../lib/ally-conversation.js';
-import {hardwareModels,modelKey} from '../../dist/hardware.js';
+import {modelKey} from '../../dist/hardware.js';
 
 const siteOrigin='https://ally-lab-rog-ally-x.brunoceuta1998.chatgpt.site';
 const model='@cf/zai-org/glm-4.7-flash';
@@ -133,8 +133,9 @@ async function answerRequest(ctx) {
   if(counter?.minute===minute&&counter.count>=15)return json({error:'Demasiadas consultas. Prueba en un minuto.'},429);
   statements.set(ip,{minute,count:counter?.minute===minute?counter.count+1:1});
   const state=conversation(question,body.memory);
-  const explicit=modelKey(question);const selected=hardwareModels.some(([id])=>id===body.hardware)?body.hardware:'xbox-x';
-  state.hardware=explicit!=='other'?explicit:selected;
+  const explicit=modelKey(question);
+  if(explicit!=='other'&&explicit!=='xbox-x')return json({answer:'Ally Lab está especializado exclusivamente en la Xbox ROG Ally X con Ryzen AI Z2 Extreme. No extrapolo sus resultados a otros modelos.',cards:[{title:'Catálogo Xbox ROG Ally X',url:'/#juegos',kind:'Sección'}],mode:'search'});
+  state.hardware='xbox-x';
   const history=Array.isArray(body.context)?body.context:[];
   const topics=fold(question);
   if(/\bfsr\b/.test(topics)&&/frame generation|generacion de fotogramas/.test(topics)&&/diferencia|compara/.test(topics)){
