@@ -1,5 +1,6 @@
 import {fold, retrieve} from '../lib/ally-data.js';
 import {conversation} from '../lib/ally-conversation.js';
+import {hardwareModels,modelKey} from '../../dist/hardware.js';
 
 const siteOrigin='https://ally-lab-rog-ally-x.brunoceuta1998.chatgpt.site';
 const model='@cf/zai-org/glm-4.7-flash';
@@ -132,6 +133,8 @@ async function answerRequest(ctx) {
   if(counter?.minute===minute&&counter.count>=15)return json({error:'Demasiadas consultas. Prueba en un minuto.'},429);
   statements.set(ip,{minute,count:counter?.minute===minute?counter.count+1:1});
   const state=conversation(question,body.memory);
+  const explicit=modelKey(question);const selected=hardwareModels.some(([id])=>id===body.hardware)?body.hardware:'xbox-x';
+  state.hardware=explicit!=='other'?explicit:selected;
   const history=Array.isArray(body.context)?body.context:[];
   const topics=fold(question);
   if(/\bfsr\b/.test(topics)&&/frame generation|generacion de fotogramas/.test(topics)&&/diferencia|compara/.test(topics)){
@@ -191,7 +194,7 @@ async function answerRequest(ctx) {
       }
     }
     if(decision.search&&!faq&&!result.cards.some(card=>card.readings?.length)&&!result.contextNotice){
-      const refined=await retrieve(ctx,decision.search+' '+(question.match(/\b(?:720|900|1080)p\b|\b\d{2,3}\s*fps\b/gi)||[]).join(' '));
+      const refined=await retrieve(ctx,decision.search+' '+(question.match(/\b(?:720|900|1080)p\b|\b\d{2,3}\s*fps\b/gi)||[]).join(' '),history,state);
       if(refined.cards.length){
         result=refined;
         decision.order=[];
