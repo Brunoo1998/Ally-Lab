@@ -3,7 +3,7 @@ const focusable='a[href],button:not([disabled]),select:not([disabled]),input:not
 function openChat(){
  return document.querySelector('#ally-ai-panel:not([hidden])');
 }
-function controls(scope=openChat()||document){
+function controls(scope=document.querySelector('#deal-dialog[open]')||openChat()||document){
  return [...scope.querySelectorAll(focusable)].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&e.tabIndex>=0);
 }
 function focusControl(control){
@@ -134,7 +134,7 @@ function scan(){
  if(!pad){held='';heldAllyShortcut=undefined;return}
  const {buttons,axes}=pad;
  const allyShortcut=buttons[10]?.pressed||buttons[11]?.pressed;
- if(allyShortcut&&!heldAllyShortcut&&!picker?.open){
+ if(allyShortcut&&!heldAllyShortcut&&!picker?.open&&!document.querySelector('#deal-dialog[open]')){
   const chatButton=document.querySelector(
    '.ally-ai-trigger:not([hidden]), #ally-ai-panel:not([hidden]) button[aria-label="Cerrar Ally AI"]'
   );
@@ -150,7 +150,7 @@ function scan(){
  const deadZone=.2;
  if(tilt>deadZone&&!picker?.open){
   const strength=(tilt-deadZone)/(1-deadZone);
-  const scroller=chat?.querySelector('.ally-ai-transcript')||window;
+  const scroller=document.querySelector('#deal-dialog[open]')||chat?.querySelector('.ally-ai-transcript')||window;
   scroller.scrollBy({top:Math.sign(scrollAxis)*strength**2*40,behavior:'instant'});
  }
  const keys=Object.keys(directions), horizontal=axes[0]||0,vertical=axes[1]||0;
@@ -165,14 +165,14 @@ function scan(){
    else if(key===arrow&&editing)stepRange(editing,['12','14'].includes(arrow)?-1:1);
    else if(key===arrow)move(...directions[arrow]);
    else if(key==='X'){
-    const order=controls().find(el=>el.id==='orden');
+    const order=controls().find(el=>el.id==='orden'||el.id==='deal-order');
     if(order)openOptions(order);
    }else if(key==='Y'){
     const field=controls().find(el=>el.matches('input[type=search]'));
     if(field)activateSearch(field);
    }else if(key==='A'){
     const el=document.activeElement;
-    if(chat&&!chat.contains(el)){
+    if(chat&&!document.querySelector('#deal-dialog[open]')&&!chat.contains(el)){
      held=key;
      return;
     }
@@ -182,6 +182,7 @@ function scan(){
     else if(el?.matches(focusable))el.click();
    }else if(key==='B'){
     if(editing)editing=undefined;
+    else if(document.querySelector('#deal-dialog[open]'))document.querySelector('#deal-dialog[open]').close();
     else if(!chat&&!document.activeElement?.matches('input,select,textarea'))document.querySelector('#ficha:not([hidden]) .back a,#details:not([hidden]) > a:first-child')?.click();
    }
   }
