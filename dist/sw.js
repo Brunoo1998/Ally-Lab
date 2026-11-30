@@ -9,7 +9,7 @@ const CONSOLES='nes snes n64 gb gbc gba psx ps2 dreamcast atari2600 3ds nds game
 const RETRO='https://raw.githubusercontent.com/Arley4d/DescargaMasiva/main/';
 const FREE='https://raw.githubusercontent.com/Brunoo1998/Ally-Lab/promociones/';
 const SHELL_FILES=[
-'/offline.html','/manifest.webmanifest','/pwa.js','/herramientas.css','/herramientas.js','/deals.css','/deals.js','/deals.css?v=media-1','/deals.js?v=media-1',
+'/offline.html','/manifest.webmanifest','/pwa.js','/herramientas.css','/herramientas.js','/deals.css','/deals.js','/deals.css?v=media-1','/deals.css?v=integracion-1','/deals.js?v=media-1',
 '/style.css','/style.css?v=42','/style.css?v=21','/capturas.css?v=41','/app.js?v=account-3','/lab.css?v=82','/dashboard.css?v=82','/lab-controls.js?v=polish-1','/fps-lab.css?v=hardware-3','/mobile-nav.css?v=community-2','/ally-ai.css?v=9','/ally-ai.js?v=community-2','/game-detail.css?v=benchmarks-1','/buscar.css?v=compact-profile-1','/buscar-launch.js?v=2','/lab-account.js?v=3','/news.css?v=34','/news.js?v=rog-ally-updates','/ports.css','/ports.js?v=hardware-4','/emulacion.css?v=87','/descargamasiva.js?v=ally-ai-1','/gratis.css?v=55','/gratis.js?v=sin-itch-1','/buscar.js?v=retro-2',
 '/videos.js?v=41','/capturas.js?v=detail-preview-2','/simulador.js?v=hardware-4','/hardware.js','/idioma.js?v=20261121','/sim-model.js?v=ally-ai-2','/sim-chart.js?v=fps-studio-2','/model-benchmarks.js?v=2','/retro-403.js?v=79','/retro-emuladores.js?v=83','/ally-sprites.js','/ally-microanimations.js?v=5','/ally-mascot.js?v=5',
 '/assets/ally-mark.svg','/assets/nav-icons.svg','/assets/nav-icons.svg?v=71','/assets/consola.webp','/assets/fonts/inter.woff2','/assets/fonts/space-grotesk.woff2','/assets/ally-portrait.webp','/assets/ally-sprites.webp'];
