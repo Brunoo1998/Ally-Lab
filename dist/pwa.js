@@ -76,3 +76,58 @@ if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventLis
   });
   target.append(button);
 })();
+
+(() => {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  const footer=document.querySelector('.foot')||document.querySelector('footer');
+  const main=document.querySelector('main');
+  if(!footer&&!main)return;
+  const style=document.createElement('style');
+  style.textContent=`
+    .ally-offline-status {color:#b9b6ce;font:inherit;font-size:.73rem;line-height:1.45;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+    .ally-offline-status::before {content:'';width:7px;height:7px;border-radius:50%;background:#a78bfa;flex-shrink:0}
+    .ally-offline-status[data-ready="true"]::before {background:#b6ff36}
+    .ally-offline-banner {margin:.75rem 0;padding:.65rem .85rem;border:1px solid #51426b;border-radius:10px;background:#201a30;color:#eee3ff;font-size:.83rem;line-height:1.45}
+    .ally-offline-banner[hidden]{display:none}
+    .ally-offline-status button {color:#b9b6ce;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;padding:.25rem}
+    .ally-offline-status button:focus-visible {outline:2px solid #a78bfa}
+  `;
+  document.head.append(style);
+  const status=document.createElement('div');status.className='ally-offline-status';status.setAttribute('role','status');
+  const label=document.createElement('span');status.append(label);
+  const retry=document.createElement('button');retry.type='button';retry.textContent='Sincronizar';status.append(retry);
+  const banner=document.createElement('div');banner.className='ally-offline-banner';banner.hidden=true;banner.setAttribute('role','status');
+  if(main)main.prepend(banner);
+  (footer||main).append(status);
+  let state={},worker=null;
+  const date=t=>new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short'}).format(t);
+  function paint(){
+    const online=navigator.onLine;
+    status.dataset.ready=String(Boolean(state.lastSync));
+    retry.hidden=!online||!!state.syncing;
+    const when=state.lastSync?' · '+date(state.lastSync):state.lastPartial?' · guardado parcial '+date(state.lastPartial):'';
+    label.textContent=state.syncing?'Preparando datos sin conexión…':state.complete?'Datos sin conexión listos'+when:state.lastAttempt?'Sin conexión: guardado parcial'+when:'Preparando modo sin conexión…';
+    if(!online)label.textContent='Sin conexión'+when;
+    banner.hidden=online;
+    banner.textContent='Modo sin conexión. '+(state.lastSync?'Última sincronización: '+date(state.lastSync)+'. ':state.lastPartial?'Solo se han guardado algunos datos. ':'La descarga inicial aún no se ha completado. ')+'Ally AI, la comunidad, las descargas y las comprobaciones en directo necesitan Internet.';
+  }
+  async function send(force=false){
+    try{
+      const reg=await navigator.serviceWorker.ready;
+      worker=navigator.serviceWorker.controller||reg.active;
+      if(!worker)return;
+      worker.postMessage({type:'ALLY_OFFLINE_GET_STATUS'});
+      if(navigator.onLine)worker.postMessage({type:'ALLY_OFFLINE_SYNC',force});
+    }catch{label.textContent='No se ha podido preparar el modo sin conexión';}
+  }
+  navigator.serviceWorker.addEventListener('message',event=>{
+    if(event.data?.type!=='ALLY_OFFLINE_STATUS')return;
+    state=event.data;paint();
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>send());
+  window.addEventListener('online',()=>{paint();send(true);});
+  window.addEventListener('offline',paint);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine)send();});
+  retry.addEventListener('click',()=>send(true));
+  paint();send();
+})();
