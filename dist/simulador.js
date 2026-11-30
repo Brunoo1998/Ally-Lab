@@ -443,7 +443,7 @@ export function mountSim(host,games,game,detail,choose,verifiedPoints=null){
      reports.replaceChildren();
      const rows=(data.rows||[]).filter(x=>modelKey(x.model)===selected&&Number.isFinite(x.fps)&&Number.isSafeInteger(x.id));
      if(!rows.length)add(reports,'p','No hay pruebas de usuarios disponibles para este modelo.');
-     for(const row of rows){const a=add(reports,'a',row.fps+' FPS · '+[row.resolution,row.tdp,row.quality,row.frameGeneration].filter(Boolean).join(' · '),'btn');a.href='https://ally-community-foro.pages.dev/?post='+row.id;}
+     for(const row of rows){const a=add(reports,'a',row.fps+' FPS · '+[row.resolution,row.tdp,row.quality,row.frameGeneration].filter(Boolean).join(' · '),'btn');a.href='/community/?post='+row.id;}
    }catch{if(selected===hardwareSelect.value){reports.replaceChildren();add(reports,'p','No se han podido consultar las pruebas.');}}finally{check.disabled=false;}
  });
  function applyHardware(){
@@ -451,7 +451,7 @@ export function mountSim(host,games,game,detail,choose,verifiedPoints=null){
    saveHardware(selected);deviceName.textContent=modelLabel(selected);deviceChip.textContent=standard?'AMD Ryzen AI Z2 Extreme':'Referencias específicas del modelo';
    for(const node of [...sim.children])if(node!==banner&&node!==alternate)node.hidden=!standard;
    alternate.hidden=standard;alternativeTitle.textContent=modelLabel(selected)+' · Rendimiento de la comunidad';
-   renderMeasured(selected);reports.replaceChildren();communityLink.href='https://ally-community-foro.pages.dev/?'+new URLSearchParams({game:game.id,title:game.title,share:'1',model:modelLabel(selected)});
+   renderMeasured(selected);reports.replaceChildren();communityLink.href='/community/?'+new URLSearchParams({game:game.id,title:game.title,share:'1',model:modelLabel(selected)});
  }
  hardwareSelect.onchange=applyHardware;applyHardware();
 }
