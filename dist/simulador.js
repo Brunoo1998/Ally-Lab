@@ -203,6 +203,17 @@ export function mountSim(host,games,game,detail,choose,verifiedPoints=null){
  const pin=button(comparisonActions,'Guardar para comparar','',()=>store({...current}));
  const remove=button(comparisonActions,'Quitar comparación','',()=>{store(null);pin.focus()});
  const comparison=add(compare,'div',null,'fps-comparison');
+ const shareStatus=add(compare,'p',null,'fps-point-detail');shareStatus.setAttribute('role','status');
+ button(comparisonActions,'Compartir configuración','',async()=>{
+   if(!current)return;
+   const url=new URL('/',location.origin);
+   const p=new URLSearchParams({sim:'1',profile:String(current.profile),r:String(current.r),w:String(current.w),q:current.q,scale:current.scale,gen:current.gen});
+   for(const k of Object.keys(qualityFields))if(current[k])p.set(k,current[k]);
+   url.hash='juego/'+game.id+'?'+p;
+   try{if(navigator.share){await navigator.share({title:game.title+' · Simulador FPS Ally Lab',url:url.href});shareStatus.textContent='Enlace compartido.';return;}}
+   catch(e){if(e.name==='AbortError')return;}
+   try{await navigator.clipboard.writeText(url.href);shareStatus.textContent='Enlace copiado.';}catch{shareStatus.replaceChildren();const a=add(shareStatus,'a','Abrir enlace para compartir');a.href=url.href;}
+ });
  const battery=add(output,'section',null,'fps-panel');
  heading(battery,'Autonomía orientativa','Estimación por consumo total, no una medición de batería.');
  const wattsLabel=add(battery,'label','Consumo adicional al TDP de la APU (W)');
@@ -432,24 +443,25 @@ export function mountSim(host,games,game,detail,choose,verifiedPoints=null){
    }
    select.onchange=render;render();
  }
- const communityLink=add(alternate,'a','Buscar o aportar pruebas en Ally Community');
+ const communityPanel=add(sim,'section',null,'fps-panel');heading(communityPanel,'Ally Benchmark','Pruebas comunicadas por usuarios. No se incorporan automáticamente a las predicciones.');
+ const communityLink=add(communityPanel,'a','Buscar o aportar pruebas en Ally Community');
  communityLink.className='btn';
- const reports=add(alternate,'div');
- const check=button(alternate,'Consultar pruebas de usuarios','btn',async()=>{
+ const reports=add(communityPanel,'div');
+ const check=button(communityPanel,'Consultar pruebas de usuarios','btn',async()=>{
    const selected=hardwareSelect.value;check.disabled=true;reports.replaceChildren();add(reports,'p','Consultando…');
    try{
-     const r=await fetch('https://ally-community-foro.pages.dev/api/benchmarks?game='+encodeURIComponent(game.id),{credentials:'omit',signal:AbortSignal.timeout(8000)});
+     const r=await fetch('/community/api/benchmarks?game='+encodeURIComponent(game.id),{credentials:'omit',signal:AbortSignal.timeout(8000)});
      if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(selected!==hardwareSelect.value)return;
      reports.replaceChildren();
      const rows=(data.rows||[]).filter(x=>modelKey(x.model)===selected&&Number.isFinite(x.fps)&&Number.isSafeInteger(x.id));
      if(!rows.length)add(reports,'p','No hay pruebas de usuarios disponibles para este modelo.');
-     for(const row of rows){const a=add(reports,'a',row.fps+' FPS · '+[row.resolution,row.tdp,row.quality,row.frameGeneration].filter(Boolean).join(' · '),'btn');a.href='/community/?post='+row.id;}
+     for(const row of rows){const a=add(reports,'a',row.fps+' FPS · '+[row.resolution,row.tdp,row.quality,row.frameGeneration,Number.isFinite(row.low1)?'1% lows: '+row.low1+' FPS':'',Number.isFinite(row.duration)?row.duration+' min':'',row.completeness==='structured'?'Ficha estructurada':'Ficha parcial'].filter(Boolean).join(' · '),'btn');a.href='/community/?post='+row.id;}
    }catch{if(selected===hardwareSelect.value){reports.replaceChildren();add(reports,'p','No se han podido consultar las pruebas.');}}finally{check.disabled=false;}
  });
  function applyHardware(){
    const selected=hardwareSelect.value,standard=selected==='xbox-x';
    saveHardware(selected);deviceName.textContent=modelLabel(selected);deviceChip.textContent=standard?'AMD Ryzen AI Z2 Extreme':'Referencias específicas del modelo';
-   for(const node of [...sim.children])if(node!==banner&&node!==alternate)node.hidden=!standard;
+   for(const node of [...sim.children])if(node!==banner&&node!==alternate&&node!==communityPanel)node.hidden=!standard;
    alternate.hidden=standard;alternativeTitle.textContent=modelLabel(selected)+' · Rendimiento de la comunidad';
    renderMeasured(selected);reports.replaceChildren();communityLink.href='/community/?'+new URLSearchParams({game:game.id,title:game.title,share:'1',model:modelLabel(selected)});
  }
