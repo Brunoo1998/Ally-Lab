@@ -1,6 +1,6 @@
 // Same-origin view of the existing forum. No database or credentials are duplicated.
 const PREFIX='/community', LAB='https://ally-lab.pages.dev', UPSTREAM='https://ally-community-foro.pages.dev';
-const pages=new Set(['/','/index.html','/admin.html','/normas.html','/condiciones.html','/privacidad.html','/contacto.html']);
+const pages=new Set(['/','/index.html','/admin','/admin.html','/normas','/normas.html','/condiciones','/condiciones.html','/privacidad','/privacidad.html','/contacto','/contacto.html']);
 const scripts=new Set(['/app.js','/admin.js','/mascot.js','/mascot-motion.js','/gamepad.js','/analytics-visit.js']);
 const assets=new Set(['/style.css','/community-ui.css','/analytics-admin.css','/mark.svg','/ally.webp','/ally-handheld.svg']);
 const privateCookies={'__Secure-ally_forum_session':'__Host-ally_session','__Secure-ally_forum_visitor':'__Host-ally_visitor'};
