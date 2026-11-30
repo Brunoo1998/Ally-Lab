@@ -1,6 +1,4 @@
 import {createModel, labels, scaleLabel, kinds, simulatorTarget} from '../../dist/sim-model.js';
-import {modelLabel} from '../../dist/hardware.js';
-import {modelBenchmarks,benchmarkSources} from '../../dist/model-benchmarks.js';
 import {isBlockedLink} from '../../dist/retro-403.js';
 import {retroEmuladores} from '../../dist/retro-emuladores.js';
 
@@ -171,7 +169,7 @@ export async function retrieve(ctx, question, context, followup={}) {
     {match:/\b(?:ally fix|mando no (?:funciona|responde)|problemas? (?:con|del) mando|tirones con frame generation)\b/,title:'Ally Fix',url:'/herramientas#fix',answer:'Consulta los pasos de diagnóstico y cambia una sola opción cada vez. Si el problema continúa, describe el modelo y el error en el foro.'},
     {match:/\b(?:ally benchmark|aportar (?:una )?prueba|publicar (?:una )?prueba|compartir (?:mi )?benchmark)\b/,title:'Ally Benchmark',url:'/herramientas#benchmark',answer:'Prepara una prueba con los FPS observados, modelo, TDP, resolución, duración y generación de fotogramas. Se distingue de las mediciones editoriales.'},
     {match:/^(?:(?:abre|ver|calcular|simular|llevame al?) )?(?:simulador de autonomia|autonomia|calculadora de bateria|cuanto dura la bateria)$/,title:'Simulador de autonomía',url:'/herramientas#autonomia',answer:'Introduce la energía disponible y el consumo total en vatios. No uses únicamente el TDP de la APU.'},
-    {match:/^(?:(?:abre|ver|llevame al?) )?(?:comparador(?: de consolas)?|herramientas|centro de herramientas)$/,title:'Herramientas de Ally Lab',url:'/herramientas',answer:'Puedes comparar pruebas publicadas, estimar autonomía y compartir benchmarks.'}
+    {match:/^(?:(?:abre|ver|llevame al?) )?(?:comparador(?: de consolas)?|herramientas|centro de herramientas)$/,title:'Herramientas de Ally Lab',url:'/herramientas',answer:'Puedes consultar referencias de Xbox ROG Ally X, estimar autonomía y compartir benchmarks.'}
   ];
   const tool=tools.find(t=>t.match.test(normalized));if(tool)return {direct:true,cards:[publicCard(tool.title,tool.url,'Herramienta')],answer:tool.answer};
   // Solo se consulta el foro cuando el usuario pide contenido público de la comunidad.
@@ -276,17 +274,6 @@ export async function retrieve(ctx, question, context, followup={}) {
   if(general)candidates=catalog.filter(g=>/60|[789]\d|1\d{2}/.test(String(g.fps)));
   const performanceQuestion=contextual&&followup.constraints?followup.constraints+' '+question.replace(/\b\d{1,3}\s*(?:fps|w|vatios?)\b|\b(?:720|900|1080)p\b/gi,''):
     question.replace(/\b(\d{1,2})\s*vatios?\b/gi,'$1 W');
-  if(performance&&followup.hardware&&followup.hardware!=='xbox-x'){
-    const selected=followup.hardware;
-    const label=modelLabel(selected);
-    const cards=candidates.slice(0,6).map(g=>{
-      const rows=modelBenchmarks(g.id,selected).slice(0,4);
-      const desc=rows.length?rows.map(r=>r.fps+' FPS · '+r.res+'p · '+r.quality+' · '+(r.tdp==null?'TDP no indicado':r.tdp+' W')+' · '+r.scale+' · FG: '+r.fg+' · '+(benchmarkSources[r.src]?.name||'Fuente publicada')).join(' | '):'No hay mediciones editoriales específicas de este modelo para el juego.';
-      const target='/#juego/'+id(g.id)+'?sim=1&hw='+id(selected);
-      return publicCard(g.title,target,'Juego de PC',{cover:safe(g.cover),gameId:g.id,description:label+' · '+desc,simulator:target});
-    });
-    return {direct:true,cards,answer:cards.length?'Modelo seleccionado: '+label+'. Solo muestro referencias de esa consola; las condiciones pueden variar y no garantizan el objetivo de FPS.':'No he encontrado referencias para ese modelo y juego.',noMatch:'Indica el juego que quieres consultar.'};
-  }
   const months=performance?await Promise.all([...new Set(candidates.map(g=>g.published.slice(0,7)))].map(m=>
     optional(cached(local(ctx,m).href,()=>data(ctx,m))))):[];
   const resolution=Number(performanceQuestion.match(/\b(720|900|1080)p\b/i)?.[1]);
