@@ -166,6 +166,7 @@ export async function retrieve(ctx, question, context, followup={}) {
     return {direct:true,cards:[publicCard(title,url,'Sección')]};
   }
   const tools=[
+    {match:/\b(?:ally deals|descuentos|ofertas de pago|proximos lanzamientos|calendario de lanzamientos|lista de deseos)\b/,title:'Ally Deals',url:'/deals',answer:'Consulta los descuentos de Steam España, los próximos títulos de Windows y tu lista de deseos. La compatibilidad con Xbox ROG Ally X requiere pruebas específicas.'},
     {match:/\b(?:ally fix|mando no (?:funciona|responde)|problemas? (?:con|del) mando|tirones con frame generation)\b/,title:'Ally Fix',url:'/herramientas#fix',answer:'Consulta los pasos de diagnóstico y cambia una sola opción cada vez. Si el problema continúa, describe el modelo y el error en el foro.'},
     {match:/\b(?:ally benchmark|aportar (?:una )?prueba|publicar (?:una )?prueba|compartir (?:mi )?benchmark)\b/,title:'Ally Benchmark',url:'/herramientas#benchmark',answer:'Prepara una prueba con los FPS observados, modelo, TDP, resolución, duración y generación de fotogramas. Se distingue de las mediciones editoriales.'},
     {match:/^(?:(?:abre|ver|calcular|simular|llevame al?) )?(?:simulador de autonomia|autonomia|calculadora de bateria|cuanto dura la bateria)$/,title:'Simulador de autonomía',url:'/herramientas#autonomia',answer:'Introduce la energía disponible y el consumo total en vatios. No uses únicamente el TDP de la APU.'},
