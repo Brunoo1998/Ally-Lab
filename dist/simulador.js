@@ -80,7 +80,8 @@ export function mountSim(host,games,game,detail,choose,verifiedPoints=null){
  const deviceChip=add(hardware,'span','AMD Ryzen Z2 Extreme');
  const hardwareSelect=add(hardware,'select');hardwareSelect.setAttribute('aria-label','Modelo de consola');
  for(const [id,name] of hardwareModels){const opt=add(hardwareSelect,'option',name);opt.value=id;}
- hardwareSelect.value=hardwareChoice();
+ const requestedHardware=new URLSearchParams(location.hash.split('?')[1]).get('hw');
+ hardwareSelect.value=hardwareModels.some(([id])=>id===requestedHardware)?requestedHardware:hardwareChoice();
  add(hardware,'span','SIMULACIÓN · NO TELEMETRÍA REAL','fps-engine-label');
  const layout=add(sim,'div',null,'fps-layout');
  const controls=add(layout,'section',null,'fps-panel fps-controls');
