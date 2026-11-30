@@ -9,7 +9,8 @@
     "/community/*",
     "/guias",
     "/guias/*",
-    "/api/storefront"
+    "/api/storefront",
+    "/api/storefront-media"
   ],
   "exclude": []
 }
