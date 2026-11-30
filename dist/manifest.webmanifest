@@ -15,5 +15,15 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "scope_extensions": [
+    {
+      "type": "origin",
+      "origin": "https://ally-community-foro.pages.dev"
+    },
+    {
+      "type": "origin",
+      "origin": "https://ally-community.pages.dev"
+    }
   ]
 }
