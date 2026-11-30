@@ -88,29 +88,29 @@ async function pool(items,fn,workers=4){
 }
 let syncing=null;
 async function broadcast(state){for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true}))client.postMessage({type:'ALLY_OFFLINE_STATUS',...state});}
-async function sync(force){
+async function sync(force,includeRetro=true){
   const old=await readState(), now=Date.now();
-  if(old.schema===3&&old.lastAttempt&&now-old.lastAttempt<(force?60000:old.complete?6*3600000:5*60000))return old;
+  if(old.schema===4&&old.retro===includeRetro&&old.lastAttempt&&now-old.lastAttempt<(force?60000:old.complete?6*3600000:5*60000))return old;
   const pending={...old,syncing:true,lastAttempt:now};
   await writeState({...pending,syncing:false});await broadcast(pending);
   const shellResults=await pool([...PAGES,...SHELL_FILES],url=>fetchForSync(url,SHELL));
   const catalog=await fetchForSync(CORE_DATA[0],DATA);
   let months=[],validCatalog=false;
   try{const parsed=await catalog.json();if(Array.isArray(parsed.games)&&parsed.games.length){months=[...new Set(parsed.games.map(g=>String(g.published||'').slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)))];validCatalog=months.length>0;}}catch{}
-  const core=[...CORE_DATA.slice(1),...months.map(m=>'/datos/'+m+'.json'),...CONSOLES.map(k=>RETRO+k+'.jsonl')];
+  const core=[...CORE_DATA.slice(1),...months.map(m=>'/datos/'+m+'.json'),...(includeRetro?CONSOLES.map(k=>RETRO+k+'.jsonl'):[])];
   const coreResults=await pool(core,url=>fetchForSync(url,DATA));
   const extras=await pool(EXTRA_DATA,url=>fetchForSync(url,DATA));
   const required=shellResults.length+1+core.length;
   const saved=shellResults.filter(Boolean).length+Number(validCatalog)+coreResults.filter(Boolean).length;
   const complete=saved===required;
-  const state={schema:3,syncing:false,lastAttempt:now,lastSync:complete?Date.now():old.lastSync||null,lastPartial:saved>0?Date.now():old.lastPartial||null,complete,saved,required,extras:extras.filter(Boolean).length,extraTotal:extras.length};
+  const state={schema:4,retro:includeRetro,syncing:false,lastAttempt:now,lastSync:complete?Date.now():old.lastSync||null,lastPartial:saved>0?Date.now():old.lastPartial||null,complete,saved,required,extras:extras.filter(Boolean).length,extraTotal:extras.length};
   await writeState(state);await broadcast(state);return state;
 }
 self.addEventListener('message',event=>{
   if(!event.data||!['ALLY_OFFLINE_SYNC','ALLY_OFFLINE_GET_STATUS'].includes(event.data.type))return;
   event.waitUntil((async()=>{
     if(event.data.type==='ALLY_OFFLINE_GET_STATUS'){event.source?.postMessage({type:'ALLY_OFFLINE_STATUS',...(await readState()),syncing:!!syncing});return;}
-    if(!syncing)syncing=sync(event.data.force===true).finally(()=>{syncing=null;});
+    if(!syncing)syncing=sync(event.data.force===true,event.data.retro!==false).finally(()=>{syncing=null;});
     try{const state=await syncing;event.source?.postMessage({type:'ALLY_OFFLINE_STATUS',...state});}catch{event.source?.postMessage({type:'ALLY_OFFLINE_STATUS',...(await readState()),syncing:false});}
   })());
 });
