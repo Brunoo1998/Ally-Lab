@@ -1,6 +1,21 @@
 {
-  "checked": "2026-12-03T09:02:25.426Z",
+  "checked": "2026-12-04T09:03:48.134Z",
   "offers": [
+    {
+      "id": "gog:overclocked-a-history-of-violence:2026-12-02T14:03:00Z",
+      "title": "Overclocked: A History of Violence",
+      "platform": "GOG",
+      "description": "Aventura de suspense psicológico e investigación ambientada en Nueva York. Inicia sesión con una cuenta gratuita de GOG y pulsa «Ir a la promoción» para reclamar el juego y conservarlo en tu biblioteca.",
+      "start": "2026-12-02T14:03:00Z",
+      "end": "2026-12-05T14:00:59Z",
+      "added": "2026-12-04T09:03:48.134Z",
+      "seenActive": true,
+      "region": "ES",
+      "url": "https://www.gog.com/en/game/overclocked_a_history_of_violence",
+      "original": null,
+      "cover": "https://images.gog-statics.com/064773592d6f8f7d3fb9052b0660a7d7567b758fac641faee4b4b5f7df7400c4.jpg",
+      "source": "https://www.gog.com/en/news/gog_black_friday_claim_your_free_copy_of_overclocked_a_history_of_violence"
+    },
     {
       "id": "gog:dead-age-2:2026-11-27T14:05:00Z",
       "title": "Dead Age 2",
